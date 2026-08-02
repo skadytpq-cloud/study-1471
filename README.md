@@ -1,7 +1,9 @@
 # 1 · 4 · 7 · 14 복습 앱
 
-공부한 날을 기준으로 **1일차 · 4일차 · 7일차 · 14일차** 복습 일정을 자동으로 만들어
+공부한 날의 **다음 날부터** 1일차 · 4일차 · 7일차 · 14일차 복습 일정을 자동으로 만들어
 월 캘린더에서 관리하고, 회차별로 정한 시간에 알람을 울려주는 웹앱(PWA)입니다.
+
+> 예) 8월 2일에 공부 → 1일차 **8/3**, 4일차 **8/6**, 7일차 **8/9**, 14일차 **8/16**
 
 모든 데이터는 **기기의 localStorage에만** 저장됩니다. 서버도 계정도 없습니다.
 
@@ -84,13 +86,14 @@ apple-touch-icon.png    iOS 홈 화면 아이콘
   "plans": [{
     "id": "p1", "subjectId": "s1", "title": "3단원 미분법", "start": "2026-08-02",
     "stages": {
-      "1":  { "date": "2026-08-02", "time": "21:00", "done": false, "skip": false, "fired": false },
-      "4":  { "date": "2026-08-05", "time": "21:00", "done": false, "skip": false, "fired": false },
-      "7":  { "date": "2026-08-08", "time": "21:00", "done": false, "skip": false, "fired": false },
-      "14": { "date": "2026-08-15", "time": "21:00", "done": false, "skip": false, "fired": false }
+      "1":  { "date": "2026-08-03", "time": "21:00", "done": false, "skip": false, "fired": false },
+      "4":  { "date": "2026-08-06", "time": "21:00", "done": false, "skip": false, "fired": false },
+      "7":  { "date": "2026-08-09", "time": "21:00", "done": false, "skip": false, "fired": false },
+      "14": { "date": "2026-08-16", "time": "21:00", "done": false, "skip": false, "fired": false }
     }
   }],
-  "defaultTime": "21:00"
+  "defaultTime": "21:00",
+  "ver": 2
 }
 ```
 
@@ -98,11 +101,15 @@ apple-touch-icon.png    iOS 홈 화면 아이콘
 
 ```js
 const STAGES = [
-  {n:1,  off:0,  label:'1일차', cls:'s1'},   // off = 공부한 날로부터 며칠 뒤
-  {n:4,  off:3,  label:'4일차', cls:'s4'},
-  {n:7,  off:6,  label:'7일차', cls:'s7'},
-  {n:14, off:13, label:'14일차',cls:'s14'},
+  {n:1,  off:1,  label:'1일차', cls:'s1'},   // off = 공부한 날로부터 며칠 뒤
+  {n:4,  off:4,  label:'4일차', cls:'s4'},
+  {n:7,  off:7,  label:'7일차', cls:'s7'},
+  {n:14, off:14, label:'14일차',cls:'s14'},
 ];
 ```
+
+저장된 데이터에는 `ver` 값이 들어갑니다. 앱을 열 때 `ver`가 2보다 낮으면
+`migrateV2()`가 각 회차 날짜를 `start + off`로 다시 계산합니다
+(초기 버전은 1일차를 공부한 당일로 잡았기 때문에, 그 데이터를 하루씩 밀어줍니다).
 
 브라우저 데이터를 지우면 기록도 사라지니, `⋯` 메뉴의 **데이터 백업**을 가끔 받아두세요.
