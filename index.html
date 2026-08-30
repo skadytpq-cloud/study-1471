@@ -87,6 +87,9 @@
   .dot{width:5px;height:5px;border-radius:50%}
   .dot.done{opacity:.3}
   .more{font-size:8px;color:var(--tx3);font-weight:700;line-height:5px}
+  /* 진도 표시: 셀 하단 색 막대 */
+  .pbar{position:absolute;left:9px;right:9px;bottom:5px;height:3px;display:flex;gap:1.5px}
+  .pbar i{flex:1;border-radius:99px}
 
   /* ---------- today card ---------- */
   .card{
@@ -134,10 +137,35 @@
   .empty .big{font-size:30px;display:block;margin-bottom:6px;opacity:.5}
 
   .addbtn{
-    width:100%;padding:13px;border-radius:14px;border:1.5px dashed var(--line);
+    width:100%;padding:13px 6px;border-radius:14px;border:1.5px dashed var(--line);
     color:var(--acc);font-weight:700;font-size:14px;margin-top:2px;
   }
   .addbtn:active{background:var(--acc-soft)}
+  .addrow{display:flex;gap:8px;margin-top:14px}
+
+  /* 섹션 구분 (진도 / 복습) */
+  .sect{display:flex;align-items:center;gap:7px;margin:16px 3px 9px;font-size:13px;font-weight:800;color:var(--tx2)}
+  .sect .cnt{font-size:11px;font-weight:800;color:var(--tx3);background:var(--bg3);padding:1.5px 8px;border-radius:99px}
+  .sect i{flex:1;height:1px;background:var(--line)}
+  .mini{font-size:12.5px;color:var(--tx3);padding:4px 4px 8px;line-height:1.6}
+
+  /* 진도 카드 */
+  .item.log .lbadge{
+    flex:none;width:23px;height:23px;border-radius:8px;display:grid;place-items:center;
+    background:var(--c-soft);color:var(--c);font-size:12px;font-weight:800;margin-top:1px;
+  }
+  .rng{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--bg3);color:var(--tx2)}
+  .memo{font-size:12.5px;color:var(--tx3);margin-top:6px;white-space:pre-wrap;word-break:break-word;line-height:1.5}
+
+  /* 진도표 */
+  .psub{display:flex;align-items:center;gap:7px;margin:18px 0 8px;font-size:14px;font-weight:800}
+  .psub .cdot{width:9px;height:9px;border-radius:50%;flex:none}
+  .psub .tot{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--tx3)}
+  .prow{display:flex;gap:9px;padding:9px 11px;border-radius:11px;background:var(--bg);border:1px solid var(--line);margin-bottom:6px}
+  .prow .pd{font-size:11.5px;font-weight:800;color:var(--tx3);flex:none;width:44px;padding-top:1px}
+  .prow .pt{flex:1;min-width:0;font-size:13.5px;font-weight:700;word-break:break-word}
+  .prow .pm{font-size:11.5px;color:var(--tx3);font-weight:700;flex:none;padding-top:2px}
+  .prow .pr{display:block;font-size:11.5px;color:var(--tx3);font-weight:600;margin-top:3px}
 
   /* ---------- modal ---------- */
   .scrim{
@@ -171,6 +199,25 @@
   .chip .cdot{width:8px;height:8px;border-radius:50%}
   .chip.on{border-color:var(--c);background:var(--c-soft);color:var(--c)}
   .chip.new{color:var(--acc)}
+  textarea.inp{resize:vertical;min-height:56px;line-height:1.5;font-family:inherit}
+
+  /* 공부 시간 빠른 선택 */
+  .mins{display:flex;flex-wrap:wrap;gap:6px}
+  .mins button{padding:7px 12px;border-radius:999px;background:var(--bg3);font-size:12.5px;font-weight:700;color:var(--tx2);border:1.5px solid transparent}
+  .mins button.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc)}
+
+  /* 체크형 옵션 행 */
+  .optrow{
+    display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:12px 13px;
+    border-radius:12px;background:var(--bg);border:1.5px solid var(--line);font-size:13.5px;font-weight:600;line-height:1.45;
+  }
+  .optrow .obox{
+    flex:none;width:21px;height:21px;border-radius:7px;border:2px solid var(--line);
+    display:grid;place-items:center;font-size:11px;color:transparent;margin-top:1px;
+  }
+  .optrow.on{border-color:var(--acc);background:var(--acc-soft)}
+  .optrow.on .obox{background:var(--acc);border-color:var(--acc);color:#fff}
+  .optrow em{display:block;font-style:normal;font-size:11.5px;color:var(--tx3);font-weight:600;margin-top:3px}
 
   .stagerow{
     display:flex;align-items:center;gap:7px;padding:11px 10px;border-radius:12px;
@@ -269,8 +316,17 @@
   <div class="card" id="sumCard"></div>
 
   <div class="dayhead"><b id="dTitle">8월 2일</b><em id="dSub"></em></div>
+
+  <div class="sect">📘 진도 <span class="cnt" id="logCnt">0</span><i></i></div>
+  <div id="logList"></div>
+
+  <div class="sect">🔁 복습 <span class="cnt" id="revCnt">0</span><i></i></div>
   <div id="dayList"></div>
-  <button class="addbtn" id="btnAdd">＋ 이 날부터 복습 시작</button>
+
+  <div class="addrow">
+    <button class="addbtn" id="btnAddLog">＋ 진도 기록</button>
+    <button class="addbtn" id="btnAdd">＋ 복습 시작</button>
+  </div>
 </div>
 
 <div class="scrim" id="scrim"></div>
@@ -304,11 +360,67 @@
   </div>
 </div>
 
+<!-- 진도 기록 추가/수정 -->
+<div class="sheet" id="shLog">
+  <div class="handle"></div>
+  <h2 id="lgTitle">진도 기록</h2>
+
+  <label class="f"><span>과목</span><div class="chips" id="lgChips"></div></label>
+  <label class="f" id="lgNewWrap" style="display:none"><span>새 과목 이름</span>
+    <input class="inp" id="lgNewSub" placeholder="예: 한국사" maxlength="14"></label>
+
+  <label class="f"><span>오늘 나간 내용</span>
+    <input class="inp" id="lgTitleIn" placeholder="예: 3단원 미분법" maxlength="40"></label>
+
+  <label class="f"><span>범위 <span style="color:var(--tx3);font-weight:500">(선택)</span></span>
+    <input class="inp" id="lgRange" placeholder="예: 교재 p.45~78 / 1강~3강" maxlength="40"></label>
+
+  <label class="f"><span>날짜</span>
+    <input class="inp" type="date" id="lgDate"></label>
+
+  <label class="f"><span>공부 시간 <span style="color:var(--tx3);font-weight:500">(선택)</span></span>
+    <div class="mins" id="lgMinChips"></div>
+    <input class="inp" type="number" id="lgMin" min="0" max="1440" step="5" placeholder="분 단위로 직접 입력" style="margin-top:8px"></label>
+
+  <label class="f"><span>메모 <span style="color:var(--tx3);font-weight:500">(선택)</span></span>
+    <textarea class="inp" id="lgMemo" rows="2" placeholder="어려웠던 부분, 다음에 할 것 등" maxlength="200"></textarea></label>
+
+  <label class="f" id="lgMakeWrap"><span>복습 일정</span>
+    <button class="optrow" id="lgMake"><span class="obox">✓</span>
+      <span>이 진도로 <b>1 · 4 · 7 · 14일차</b> 복습 일정도 만들기<em id="lgMakeSub"></em></span></button></label>
+
+  <div class="btns">
+    <button class="btn s" id="lgCancel">취소</button>
+    <button class="btn p" id="lgSave">저장</button>
+  </div>
+  <div class="btns" id="lgDelWrap" style="display:none;margin-top:9px">
+    <button class="btn d" id="lgDelete">이 진도 기록 삭제</button>
+  </div>
+</div>
+
+<!-- 진도 항목 액션 -->
+<div class="sheet" id="shLogItem">
+  <div class="handle"></div>
+  <h2 id="liTitle">진도</h2>
+  <div id="liInfo" class="hint" style="margin-top:-10px"></div>
+  <button class="menuitem" id="liEdit"><span class="ic">✏️</span><span>수정</span></button>
+  <button class="menuitem" id="liPlan"><span class="ic">🔁</span><span>이 진도로 복습 일정 만들기<span class="sub">1 · 4 · 7 · 14일차가 자동으로 잡힙니다</span></span></button>
+  <button class="menuitem dang" id="liDel"><span class="ic">🗑️</span><span>삭제</span></button>
+</div>
+
+<!-- 과목별 진도표 -->
+<div class="sheet" id="shProgress">
+  <div class="handle"></div>
+  <h2>과목별 진도</h2>
+  <div id="progBody"></div>
+</div>
+
 <!-- 메뉴 -->
 <div class="sheet" id="shMenu">
   <div class="handle"></div>
   <h2>메뉴</h2>
   <button class="menuitem" id="mNotif"><span class="ic">🔔</span><span>알림 권한 요청<span class="sub" id="mNotifSub">브라우저 알림을 허용합니다</span></span></button>
+  <button class="menuitem" id="mProgress"><span class="ic">📘</span><span>과목별 진도 보기<span class="sub">지금까지 어디까지 나갔는지 한눈에</span></span></button>
   <button class="menuitem" id="mIcsAll"><span class="ic">📅</span><span>전체 일정 캘린더로 내보내기<span class="sub">.ics 파일 — 아이폰/구글 캘린더에서 열면 알림이 확실히 울립니다</span></span></button>
   <button class="menuitem" id="mIcsMonth"><span class="ic">🗓️</span><span>이번 달만 내보내기<span class="sub">현재 보고 있는 달의 남은 일정</span></span></button>
   <button class="menuitem" id="mTest"><span class="ic">🔊</span><span>알람 소리 테스트<span class="sub">소리가 나는지 확인하고 오디오를 켭니다</span></span></button>
@@ -381,11 +493,12 @@ function load(){
       if(o && Array.isArray(o.plans)){
         o.defaultTime = o.defaultTime||'21:00';
         if(!(o.ver>=2)) migrateV2(o);   // 1일차 = 공부한 다음 날 로 기준 변경
+        if(!Array.isArray(o.logs)) o.logs = [];   // v3: 진도 기록
         return o;
       }
     }
   }catch(e){}
-  return { subjects:[], plans:[], seq:1, dismissedBanner:false, defaultTime:'21:00', ver:2 };
+  return { subjects:[], plans:[], logs:[], seq:1, dismissedBanner:false, defaultTime:'21:00', ver:2 };
 }
 
 /* v1(1일차=공부한 당일) → v2(1일차=공부한 다음 날): 회차 날짜만 다시 계산 */
@@ -403,8 +516,22 @@ function migrateV2(o){
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('저장 공간이 부족합니다'); } }
 const uid = () => 'p'+(S.seq++)+Math.random().toString(36).slice(2,6);
 
-/* plan = {id, subjectId, title, start, stages:{ "1":{date,time,done,fired,skip}, ... }} */
+/* plan = {id, subjectId, title, start, stages:{ "1":{date,time,done,fired,skip}, ... }}
+   log  = {id, subjectId, title, date, range, minutes, memo}                          */
 function subjectOf(p){ return S.subjects.find(s=>s.id===p.subjectId) || {name:'기타', color:'#7d879c'}; }
+
+/** 특정 날짜의 진도 기록 */
+function logsOn(dateStr){ return S.logs.filter(l=>l.date===dateStr); }
+/** 날짜별 진도 색 목록 (캘린더 하단 막대용) */
+function logColorsByDate(){
+  const m = new Map();
+  for(const l of S.logs){
+    if(!m.has(l.date)) m.set(l.date,[]);
+    m.get(l.date).push(subjectOf(l).color);
+  }
+  return m;
+}
+const fmtMin = n => n>=60 ? (n%60 ? `${Math.floor(n/60)}시간 ${n%60}분` : `${Math.floor(n/60)}시간`) : `${n}분`;
 
 /** 특정 날짜의 모든 회차 항목을 뽑아 정렬해서 반환 */
 function itemsOn(dateStr){
@@ -449,6 +576,7 @@ function renderMonth(){
   const startPad = first.getDay();
   const gridStart = new Date(y,m,1-startPad);
   const counts = countsByDate();
+  const logCols = logColorsByDate();
   const tod = todayISO();
   let html='';
   for(let i=0;i<42;i++){
@@ -465,7 +593,10 @@ function renderMonth(){
     let dots='';
     list.slice(0,6).forEach(x=>{ dots+=`<i class="dot${x.done?' done':''}" style="background:${x.color}"></i>`; });
     if(list.length>6) dots+=`<i class="more">+${list.length-6}</i>`;
-    html += `<button class="${cls.join(' ')}" data-d="${s}"><span class="num">${d.getDate()}</span><span class="dots">${dots}</span></button>`;
+    const lc = logCols.get(s)||[];
+    const pbar = lc.length
+      ? `<span class="pbar">${lc.slice(0,4).map(c=>`<i style="background:${c}"></i>`).join('')}</span>` : '';
+    html += `<button class="${cls.join(' ')}" data-d="${s}"><span class="num">${d.getDate()}</span><span class="dots">${dots}</span>${pbar}</button>`;
     if(i>=34 && new Date(gridStart.getFullYear(),gridStart.getMonth(),gridStart.getDate()+i+1).getMonth()!==m) break;
   }
   grid.innerHTML = html;
@@ -499,10 +630,20 @@ function renderSummary(){
   if(overdue.length){
     body += `<div style="margin-top:${today.length?'10px':'0'};font-size:12.5px;color:var(--dan);font-weight:700">⚠️ 밀린 복습 ${overdue.length}건</div>`;
   }
+  // 이번 달 진도
+  let lCnt=0, lMin=0;
+  for(const l of S.logs){
+    const d=parse(l.date);
+    if(d.getFullYear()===y && d.getMonth()===m){ lCnt++; lMin += (l.minutes||0); }
+  }
+  const prog = lCnt
+    ? `<span>진도 <b style="color:var(--tx)">${lCnt}회</b>${lMin? ' · '+fmtMin(lMin):''}</span>`
+    : `<span>진도 기록 없음</span>`;
+
   sumCard.innerHTML =
     `<h3>${head}</h3>${body}` +
     `<div class="bar"><i style="width:${pct}%"></i></div>` +
-    `<div class="statline"><span>${m+1}월 달성률</span><span><b style="color:var(--tx)">${pct}%</b> · ${done}/${tot}건</span></div>`;
+    `<div class="statline"><span>${m+1}월 복습 <b style="color:var(--tx)">${pct}%</b> · ${done}/${tot}건</span>${prog}</div>`;
 }
 const sub = p => subjectOf(p).name;
 
@@ -518,10 +659,36 @@ function pendingBefore(dateStr){
 function renderDay(){
   dTitle.textContent = fmtDay(selected);
   const list = itemsOn(selected);
+  const logs = logsOn(selected);
   const dn = list.filter(i=>i.e.done).length;
-  dSub.textContent = `${fmtDow(selected)}요일` + (list.length?` · ${dn}/${list.length} 완료`:'');
+  const mins = logs.reduce((a,l)=>a+(l.minutes||0),0);
+  dSub.textContent = `${fmtDow(selected)}요일`
+    + (list.length?` · 복습 ${dn}/${list.length}`:'')
+    + (mins?` · 공부 ${fmtMin(mins)}`:'');
+  logCnt.textContent = logs.length;
+  revCnt.textContent = list.length;
+
+  /* --- 진도 --- */
+  logList.innerHTML = logs.length ? logs.map(l=>{
+    const c = subjectOf(l).color;
+    return `<div class="item log" style="--c:${c};--c-soft:${c}22" data-l="${l.id}">
+      <div class="lbadge">📘</div>
+      <div class="ibody" data-act="openlog">
+        <div class="title">${esc(l.title)}</div>
+        <div class="meta">
+          <span class="tag">${esc(subjectOf(l).name)}</span>
+          ${l.range? `<span class="rng">${esc(l.range)}</span>`:''}
+          ${l.minutes? `<span class="tm">⏱ ${fmtMin(l.minutes)}</span>`:''}
+        </div>
+        ${l.memo? `<div class="memo">${esc(l.memo)}</div>`:''}
+      </div>
+      <button class="kebab" data-act="openlog">⋯</button>
+    </div>`;
+  }).join('') : `<div class="mini">아직 기록이 없습니다. 오늘 어디까지 나갔는지 남겨보세요.</div>`;
+
+  /* --- 복습 --- */
   if(!list.length){
-    dayList.innerHTML = `<div class="empty"><span class="big">🗓️</span>이 날짜엔 복습 일정이 없습니다.<br>아래 버튼으로 새 공부를 등록하면<br><b style="color:var(--tx2)">1 · 4 · 7 · 14일차</b>가 자동으로 잡힙니다.</div>`;
+    dayList.innerHTML = `<div class="mini">이 날짜엔 복습 일정이 없습니다. <b style="color:var(--tx2)">＋ 복습 시작</b>을 누르면 1 · 4 · 7 · 14일차가 자동으로 잡힙니다.</div>`;
     return;
   }
   const now = new Date();
@@ -582,10 +749,17 @@ dayList.addEventListener('click', e=>{
     openItemSheet(p, n);
   }
 });
+logList.addEventListener('click', e=>{
+  if(!e.target.closest('[data-act="openlog"]')) return;
+  const row = e.target.closest('.item');
+  const l = S.logs.find(x=>x.id===row.dataset.l);
+  if(l) openLogItemSheet(l);
+});
 btnPrev.onclick = ()=>{ view.setMonth(view.getMonth()-1); renderAll(); };
 btnNext.onclick = ()=>{ view.setMonth(view.getMonth()+1); renderAll(); };
 btnToday.onclick = ()=>{ const t=new Date(); view=new Date(t.getFullYear(),t.getMonth(),1); selected=todayISO(); renderAll(); };
 btnAdd.onclick = ()=> openEdit(null, selected);
+btnAddLog.onclick = ()=> openLog(null, selected);
 btnMenu.onclick = ()=> openSheet(shMenu);
 btnBell.onclick = askNotif;
 
@@ -697,6 +871,190 @@ edDelete.onclick = ()=>{
   S.plans = S.plans.filter(p=>p.id!==editing);
   save(); closeSheet(); renderAll(); toast('삭제했습니다'); editing=null;
 };
+
+/* ============================================================
+   진도 기록 (log)
+   ============================================================ */
+const MIN_PRESETS = [30,50,60,90,120];
+
+/** 과목 칩 선택값을 실제 subjectId로 (새 과목이면 만들어서) 변환 */
+function resolveSubject(picked, newName){
+  if(picked && picked!=='__new') return picked;
+  const nm = (newName||'').trim();
+  if(!nm) return null;
+  const ex = S.subjects.find(s=>s.name===nm);
+  if(ex) return ex.id;
+  const id = 's'+(S.seq++);
+  S.subjects.push({id, name:nm, color:PALETTE[S.subjects.length % PALETTE.length]});
+  return id;
+}
+/** 진도 기준일로 1·4·7·14일차 계획 생성 */
+function createPlanFrom(subjectId, title, start){
+  const t = S.defaultTime || '21:00';
+  const nowMs = Date.now();
+  const plan = {id:uid(), subjectId, title, start, stages:{}};
+  for(const st of STAGES){
+    const date = addDays(start, st.off);
+    plan.stages[st.n] = {
+      date, time:t, done:false, skip:false,
+      fired: new Date(`${date}T${t}:00`).getTime() < nowMs,
+    };
+  }
+  S.plans.push(plan);
+  return plan;
+}
+
+let editingLog = null;   // log id or null
+let lgPicked = null;     // subject id or '__new'
+let lgMakeOn = true;
+
+function openLog(log, dateStr){
+  editingLog = log? log.id : null;
+  lgTitle.textContent = log? '진도 기록 수정' : '진도 기록';
+  lgDelWrap.style.display = log? 'flex':'none';
+  lgTitleIn.value = log? log.title : '';
+  lgRange.value   = log? (log.range||'') : '';
+  lgMin.value     = log && log.minutes ? log.minutes : '';
+  lgMemo.value    = log? (log.memo||'') : '';
+  lgDate.value    = log? log.date : (dateStr||todayISO());
+  lgPicked = log? log.subjectId : (S.subjects[0]?.id || '__new');
+  lgNewSub.value = '';
+
+  // 이미 복습 일정이 연결돼 있으면 옵션을 숨긴다
+  const linked = log && log.planId && S.plans.some(p=>p.id===log.planId);
+  lgMakeWrap.style.display = linked? 'none':'block';
+  lgMakeOn = log? false : true;
+
+  drawLgChips(); drawMinChips(); drawLgMake();
+  openSheet(shLog);
+  if(lgPicked==='__new') setTimeout(()=>lgNewSub.focus(),300);
+}
+function drawLgChips(){
+  lgChips.innerHTML = S.subjects.map(s=>
+    `<button class="chip${lgPicked===s.id?' on':''}" style="--c:${s.color};--c-soft:${s.color}22" data-id="${s.id}"><i class="cdot" style="background:${s.color}"></i>${esc(s.name)}</button>`
+  ).join('') + `<button class="chip new${lgPicked==='__new'?' on':''}" style="--c:var(--acc);--c-soft:var(--acc-soft)" data-id="__new">＋ 새 과목</button>`;
+  lgNewWrap.style.display = lgPicked==='__new'? 'block':'none';
+}
+lgChips.addEventListener('click', e=>{
+  const c=e.target.closest('.chip'); if(!c) return;
+  lgPicked = c.dataset.id; drawLgChips();
+  if(lgPicked==='__new') lgNewSub.focus();
+});
+function drawMinChips(){
+  const cur = Number(lgMin.value)||0;
+  lgMinChips.innerHTML = MIN_PRESETS.map(m=>
+    `<button data-m="${m}" class="${cur===m?'on':''}">${fmtMin(m)}</button>`).join('');
+}
+lgMinChips.addEventListener('click', e=>{
+  const b=e.target.closest('button[data-m]'); if(!b) return;
+  const m = Number(b.dataset.m);
+  lgMin.value = (Number(lgMin.value)===m)? '' : m;   // 같은 걸 다시 누르면 해제
+  drawMinChips();
+});
+lgMin.addEventListener('input', drawMinChips);
+function drawLgMake(){
+  lgMake.classList.toggle('on', lgMakeOn);
+  const base = lgDate.value || todayISO();
+  lgMakeSub.textContent = STAGES.map(st=>fmtDay(addDays(base, st.off))).join(' · ');
+}
+lgMake.onclick = ()=>{ lgMakeOn = !lgMakeOn; drawLgMake(); };
+lgDate.addEventListener('change', drawLgMake);
+lgCancel.onclick = closeSheet;
+
+lgSave.onclick = ()=>{
+  const title = lgTitleIn.value.trim();
+  if(!title){ toast('오늘 나간 내용을 입력해 주세요'); lgTitleIn.focus(); return; }
+  const sid = resolveSubject(lgPicked, lgNewSub.value);
+  if(!sid){ toast('과목을 고르거나 새 과목 이름을 입력해 주세요'); lgNewSub.focus(); return; }
+
+  const date = lgDate.value || todayISO();
+  const mins = Math.max(0, Math.min(1440, Number(lgMin.value)||0));
+  let log = editingLog? S.logs.find(l=>l.id===editingLog) : null;
+  if(!log){ log = {id:uid()}; S.logs.push(log); }
+  Object.assign(log, {
+    subjectId:sid, title, date,
+    range: lgRange.value.trim(),
+    minutes: mins,
+    memo: lgMemo.value.trim(),
+  });
+
+  let made = false;
+  if(lgMakeWrap.style.display!=='none' && lgMakeOn){
+    log.planId = createPlanFrom(sid, title, date).id;
+    made = true;
+  }
+  save(); closeSheet(); renderAll();
+  toast(made ? '진도 기록 + 복습 일정을 만들었어요 ✨'
+             : (editingLog? '수정했습니다' : '진도를 기록했어요 📘'));
+  editingLog = null;
+};
+lgDelete.onclick = ()=>{
+  if(!editingLog) return;
+  const log = S.logs.find(l=>l.id===editingLog);
+  const hasPlan = log && log.planId && S.plans.some(p=>p.id===log.planId);
+  const msg = hasPlan
+    ? '진도 기록을 삭제합니다. 연결된 복습 일정은 그대로 남습니다. 계속할까요?'
+    : '이 진도 기록을 삭제할까요?';
+  if(!confirm(msg)) return;
+  S.logs = S.logs.filter(l=>l.id!==editingLog);
+  save(); closeSheet(); renderAll(); toast('삭제했습니다'); editingLog = null;
+};
+
+/* ---------- 진도 항목 액션 ---------- */
+let logRef = null;
+function openLogItemSheet(l){
+  logRef = l;
+  liTitle.textContent = l.title;
+  const bits = [esc(subjectOf(l).name), `${fmtDay(l.date)} (${fmtDow(l.date)})`];
+  if(l.range) bits.push(esc(l.range));
+  if(l.minutes) bits.push(`⏱ ${fmtMin(l.minutes)}`);
+  liInfo.innerHTML = bits.join(' · ');
+  const linked = l.planId && S.plans.some(p=>p.id===l.planId);
+  liPlan.style.display = linked? 'none':'flex';
+  openSheet(shLogItem);
+}
+liEdit.onclick = ()=>{ const l=logRef; closeSheet(); setTimeout(()=>openLog(l),260); };
+liPlan.onclick = ()=>{
+  const l = logRef;
+  l.planId = createPlanFrom(l.subjectId, l.title, l.date).id;
+  save(); closeSheet(); renderAll(); toast('1·4·7·14일차 복습 일정을 만들었어요 ✨');
+};
+liDel.onclick = ()=>{
+  if(!confirm('이 진도 기록을 삭제할까요? (연결된 복습 일정은 남습니다)')) return;
+  S.logs = S.logs.filter(x=>x.id!==logRef.id);
+  save(); closeSheet(); renderAll(); toast('삭제했습니다');
+};
+
+/* ---------- 과목별 진도표 ---------- */
+function renderProgress(){
+  if(!S.logs.length){
+    progBody.innerHTML = `<div class="empty"><span class="big">📘</span>아직 진도 기록이 없습니다.<br>날짜를 고르고 <b style="color:var(--tx2)">＋ 진도 기록</b>을 눌러<br>오늘 어디까지 나갔는지 남겨보세요.</div>`;
+    return;
+  }
+  const bySub = new Map();
+  for(const l of S.logs){
+    if(!bySub.has(l.subjectId)) bySub.set(l.subjectId, []);
+    bySub.get(l.subjectId).push(l);
+  }
+  const order = S.subjects.filter(s=>bySub.has(s.id));
+  for(const id of bySub.keys()) if(!order.some(s=>s.id===id)) order.push({id, name:'기타', color:'#7d879c'});
+
+  const grand = S.logs.reduce((a,l)=>a+(l.minutes||0),0);
+  let html = `<div class="statline" style="margin:-6px 0 4px"><span>전체 ${S.logs.length}회 기록</span><span>${grand? '총 '+fmtMin(grand):''}</span></div>`;
+  for(const s of order){
+    const rows = bySub.get(s.id).slice().sort((a,b)=> a.date<b.date?1:-1);
+    const mins = rows.reduce((a,l)=>a+(l.minutes||0),0);
+    html += `<div class="psub"><i class="cdot" style="background:${s.color}"></i>${esc(s.name)}
+      <span class="tot">${rows.length}회${mins? ' · '+fmtMin(mins):''}</span></div>`;
+    html += rows.map(l=>`<div class="prow">
+        <span class="pd">${parse(l.date).getMonth()+1}/${parse(l.date).getDate()}</span>
+        <span class="pt">${esc(l.title)}${l.range? `<span class="pr">${esc(l.range)}</span>`:''}</span>
+        ${l.minutes? `<span class="pm">${fmtMin(l.minutes)}</span>`:''}
+      </div>`).join('');
+  }
+  progBody.innerHTML = html;
+}
+mProgress.onclick = ()=>{ closeSheet(); setTimeout(()=>{ renderProgress(); openSheet(shProgress); },260); };
 
 /* ---------- item sheet ---------- */
 let itemRef = null;
@@ -897,6 +1255,7 @@ fileIn.onchange = ()=>{
       if(!confirm('현재 데이터를 백업 내용으로 덮어씁니다. 계속할까요?')) return;
       S = o; if(!S.seq) S.seq = 1;
       if(!(S.ver>=2)) migrateV2(S);
+      if(!Array.isArray(S.logs)) S.logs = [];
       save(); closeSheet(); renderAll(); toast('복원했습니다');
     }catch(e){ toast('올바른 백업 파일이 아닙니다'); }
     fileIn.value='';
@@ -905,7 +1264,7 @@ fileIn.onchange = ()=>{
 };
 mReset.onclick = ()=>{
   if(!confirm('모든 과목과 복습 일정이 삭제됩니다. 정말 초기화할까요?')) return;
-  S = {subjects:[],plans:[],seq:1,dismissedBanner:false,defaultTime:S.defaultTime||'21:00',ver:2};
+  S = {subjects:[],plans:[],logs:[],seq:1,dismissedBanner:false,defaultTime:S.defaultTime||'21:00',ver:2};
   save(); closeSheet(); renderAll(); toast('초기화했습니다');
 };
 mNotif.onclick = ()=>{ closeSheet(); askNotif(); };
