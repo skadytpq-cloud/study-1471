@@ -423,7 +423,7 @@
   <button class="menuitem" id="mNotif"><span class="ic">🔔</span><span>알림 권한 요청<span class="sub" id="mNotifSub">브라우저 알림을 허용합니다</span></span></button>
   <button class="menuitem" id="mNative" style="display:none"><span class="ic">📣</span><span>예약된 알림<span class="sub" id="mNativeSub">확인 중…</span></span></button>
   <button class="menuitem" id="mSound" style="display:none"><span class="ic">🎵</span><span>알림 소리<span class="sub" id="mSoundSub">차임</span></span></button>
-  <button class="menuitem" id="mLoud" style="display:none"><span class="ic">🔕</span><span>무음 모드에서도 울리기<span class="sub" id="mLoudSub">꺼짐</span></span></button>
+  <button class="menuitem" id="mLoud" style="display:none"><span class="ic">📳</span><span>무음 모드일 때<span class="sub" id="mLoudSub">진동만</span></span></button>
   <button class="menuitem" id="mProgress"><span class="ic">📘</span><span>과목별 진도 보기<span class="sub">지금까지 어디까지 나갔는지 한눈에</span></span></button>
   <button class="menuitem" id="mIcsAll"><span class="ic">📅</span><span>전체 일정 캘린더로 내보내기<span class="sub">.ics 파일 — 아이폰/구글 캘린더에서 열면 알림이 확실히 울립니다</span></span></button>
   <button class="menuitem" id="mIcsMonth"><span class="ic">🗓️</span><span>이번 달만 내보내기<span class="sub">현재 보고 있는 달의 남은 일정</span></span></button>
@@ -442,6 +442,16 @@
   <div id="sndList" style="margin-top:12px"></div>
   <div class="hint" style="margin-top:14px">💡 바꾸면 예약된 알림이 모두 새 소리로 다시 걸립니다.</div>
   <div class="row" style="margin-top:14px"><button class="btn primary" id="sndClose" style="flex:1">완료</button></div>
+</div>
+
+<!-- 무음 모드일 때 어떻게 할지 -->
+<div class="sheet" id="shSilent">
+  <div class="handle"></div>
+  <h2>무음 모드일 때</h2>
+  <div class="hint" style="margin-top:-10px">아이폰 무음 스위치를 내려 둔 상태에서 복습 알림이 올 때 어떻게 할지 고릅니다.</div>
+  <div id="slList" style="margin-top:12px"></div>
+  <div class="hint" style="margin-top:14px">💡 무음이 아닐 때는 어느 쪽을 고르든 평소대로 소리가 납니다.</div>
+  <div class="row" style="margin-top:14px"><button class="btn primary" id="slClose" style="flex:1">완료</button></div>
 </div>
 
 <!-- 항목 액션 -->
@@ -1160,18 +1170,36 @@ function drawSounds(){
 mSound.onclick = ()=>{ closeSheet(); setTimeout(()=>{ drawSounds(); openSheet(shSound); },260); };
 sndClose.onclick = closeSheet;
 
-/* ---------- 무음 모드에서도 울리기 ---------- */
+/* ---------- 무음 모드일 때 ---------- */
+const SILENT_MODES = [
+  {v:false, ic:'📳', name:'진동만',
+   desc:'소리 없이 진동과 배너만 옵니다 · 아이폰 기본 동작이라 배터리에 영향이 없습니다'},
+  {v:true,  ic:'🔊', name:'소리까지 울리기',
+   desc:'무음 스위치를 내려 둬도 소리가 납니다 · 앱을 완전히 종료하면 진동만 옵니다'},
+];
 function syncLoudRow(){
-  const on = !!S.loud;
-  mLoud.querySelector('.ic').textContent = on ? '🔔' : '🔕';
-  document.getElementById('mLoudSub').textContent = on
-    ? '켜짐 · 무음 스위치를 내려도 소리가 납니다 (앱을 종료하지 마세요)'
-    : '꺼짐 · 무음 모드에서는 진동만 옵니다';
+  const m = SILENT_MODES.find(x=>x.v===!!S.loud);
+  mLoud.querySelector('.ic').textContent = m.ic;
+  document.getElementById('mLoudSub').textContent = m.name;
 }
-mLoud.onclick = ()=>{
-  S.loud = !S.loud; save(); syncLoudRow();
-  toast(S.loud ? '무음 모드에서도 울립니다 🔔' : '무음 모드 관통을 껐습니다');
-};
+function drawSilent(){
+  slList.innerHTML = '';
+  for(const m of SILENT_MODES){
+    const cur = m.v === !!S.loud;
+    const b = document.createElement('button');
+    b.className = 'menuitem' + (cur ? ' on' : '');
+    b.innerHTML = `<span class="ic">${cur?'✅':m.ic}</span>`
+                + `<span>${m.name}<span class="sub">${m.desc}</span></span>`;
+    b.onclick = ()=>{
+      if(m.v === !!S.loud) return;
+      S.loud = m.v; save(); drawSilent(); syncLoudRow();
+      toast(m.v ? '무음 모드에서도 소리가 납니다 🔊' : '무음 모드에서는 진동만 옵니다 📳');
+    };
+    slList.appendChild(b);
+  }
+}
+mLoud.onclick = ()=>{ closeSheet(); setTimeout(()=>{ drawSilent(); openSheet(shSilent); },260); };
+slClose.onclick = closeSheet;
 
 /* ---------- item sheet ---------- */
 let itemRef = null;
