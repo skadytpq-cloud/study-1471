@@ -35,6 +35,7 @@ final class AlarmEngine: NSObject {
     private var armTimer: DispatchSourceTimer?
     private var vibrateTimer: Timer?
     private var stopTimer: Timer?
+    private var previewGen: UInt64 = 0
 
     private let RING_SECONDS: TimeInterval = 40
 
@@ -63,30 +64,40 @@ final class AlarmEngine: NSObject {
     }
 
     /// 소리 미리 듣기. 무음 모드에서도 들리도록 같은 세션을 쓴다.
+    /// 실제 알림에서 나는 그 파일을 그대로 들려준다 (목소리도 마찬가지).
     func playPreview(_ sound: String?, speak: String? = nil) {
-        activateSession()
-        if sound == "voice", let text = speak, !text.isEmpty {
-            preview?.stop()
-            if let url = Bundle.main.url(forResource: "chime", withExtension: "caf"),
-               let p = try? AVAudioPlayer(contentsOf: url) {
-                p.volume = 0.55; p.play(); preview = p
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.85) { Self.say(text) }
-            return
-        }
-        guard let url = Self.url(for: sound) else { return }
+        previewGen &+= 1
+        let gen = previewGen
+
+        Self.synth.stopSpeaking(at: .immediate)
         preview?.stop()
-        preview = try? AVAudioPlayer(contentsOf: url)
-        preview?.volume = 1.0
-        preview?.play()
-        // 미리 듣기 뒤 세션을 붙잡아 둘 이유가 없으면 놓아준다.
-        if !isLoud {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
-                guard let self, !self.isLoud, self.ringer == nil else { return }
-                try? AVAudioSession.sharedInstance()
-                    .setActive(false, options: .notifyOthersOnDeactivation)
-            }
+        activateSession()
+
+        guard let url = Self.url(for: sound),
+              let p = try? AVAudioPlayer(contentsOf: url) else { return }
+        p.volume = 1.0
+        p.prepareToPlay()
+        p.play()
+        preview = p
+
+        // 재생이 끝난 뒤에만 세션을 놓아준다. 중간에 끄면 소리가 잘린다.
+        // 더 최신 미리 듣기가 시작됐으면(gen 불일치) 이 작업은 버린다.
+        guard !isLoud else { return }
+        let release = p.duration + 0.8
+        DispatchQueue.main.asyncAfter(deadline: .now() + release) { [weak self] in
+            guard let self, gen == self.previewGen else { return }
+            self.releaseSessionIfIdle()
         }
+    }
+
+    /// 아무것도 울리거나 말하고 있지 않을 때만 세션을 놓는다.
+    private func releaseSessionIfIdle() {
+        guard !isLoud,
+              ringer?.isPlaying != true,
+              preview?.isPlaying != true,
+              !Self.synth.isSpeaking else { return }
+        try? AVAudioSession.sharedInstance()
+            .setActive(false, options: .notifyOthersOnDeactivation)
     }
 
     // MARK: - 세션 / keep-alive
@@ -142,15 +153,24 @@ final class AlarmEngine: NSObject {
             self?.stopRinging()
         }
 
-        // "목소리"는 과목·회차가 들어간 문장을 그 자리에서 읽어 준다.
-        if sound == "voice", let text = speak, !text.isEmpty {
+        // "목소리"는 녹음된 문장을 먼저 끝까지 들려준 뒤,
+        // 과목·회차가 들어간 문장을 이어서 읽어 준다. 겹치면 서로를 묻으므로 겹치지 않게 띄운다.
+        if sound == "voice" {
             ringer?.stop()
-            if let url = Bundle.main.url(forResource: "chime", withExtension: "caf"),
-               let p = try? AVAudioPlayer(contentsOf: url) { p.volume = 0.5; p.play(); ringer = p }
-            for i in 0..<4 {                      // 40초 동안 네 번 반복해 읽는다
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.85 + Double(i) * 9) { [weak self] in
-                    guard self?.stopTimer != nil else { return }   // 이미 멈췄으면 그만
-                    Self.say(text)
+            var next = 0.0
+            if let url = Self.url(for: "voice"),
+               let p = try? AVAudioPlayer(contentsOf: url) {
+                p.volume = 1.0; p.prepareToPlay(); p.play(); ringer = p
+                next = p.duration + 0.6
+            }
+            if let text = speak, !text.isEmpty {
+                while next < RING_SECONDS - 4 {
+                    let at = next
+                    DispatchQueue.main.asyncAfter(deadline: .now() + at) { [weak self] in
+                        guard self?.stopTimer != nil else { return }   // 이미 멈췄으면 그만
+                        Self.say(text)
+                    }
+                    next += 7.5
                 }
             }
             return
