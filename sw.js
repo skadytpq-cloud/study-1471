@@ -1,5 +1,5 @@
 /* 1·4·7·14 복습 — 오프라인 캐시용 서비스워커 */
-const CACHE = 'study1471-v3';
+const CACHE = 'study1471-v4';
 const ASSETS = [
   './',
   './index.html',

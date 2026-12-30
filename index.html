@@ -182,6 +182,46 @@
   }
   .sheet.on{transform:translateY(0)}
   .handle{width:38px;height:4px;border-radius:99px;background:var(--line);margin:6px auto 14px}
+  .sheet.wide{max-width:560px}
+  .handle{padding:0}
+  .yrnav{display:flex;align-items:center;gap:10px;margin:-6px 0 2px}
+  .yrnav .btn{flex:none;width:46px;padding:10px 0}
+  .yrnav .hint{flex:1;text-align:center;margin:0}
+  .sttabs{display:flex;gap:8px;margin:-6px 0 2px}
+  .chipbtn{padding:9px 16px;font-size:13px;font-weight:800;border-radius:99px;background:var(--bg3);color:var(--tx2)}
+  .chipbtn.on{background:var(--acc);color:#fff}
+
+  /* 1년 한눈에 */
+  .yrgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin-top:14px}
+  @media (max-width:430px){ .yrgrid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  .yrm{min-width:0}
+  .yrmh{font-size:12px;font-weight:800;color:var(--tx2);margin-bottom:5px;display:flex;justify-content:space-between}
+  .yrmh b{color:var(--tx);font-weight:800}
+  .yrd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+  .yc{aspect-ratio:1;border-radius:3px;background:var(--line);opacity:.35;min-width:0;border:0;padding:0}
+  .yc.l1{background:#5b8cff;opacity:1}
+  .yc.l2{background:#3ecf8e;opacity:1}
+  .yc.l3{background:#c78cff;opacity:1}
+  .yc.miss{background:#ff7b9c;opacity:1}
+  .yc.today{outline:2px solid var(--acc);outline-offset:1px}
+  .yc.pad{background:transparent;opacity:0}
+  .yrlegend{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;font-size:12px;color:var(--tx2)}
+  .yrlegend span{display:flex;align-items:center;gap:5px}
+  .yk{width:11px;height:11px;border-radius:3px;display:inline-block;background:var(--line);opacity:.35}
+  .yk.l1{background:#5b8cff;opacity:1}
+  .yk.l2{background:#3ecf8e;opacity:1}
+  .yk.l3{background:#c78cff;opacity:1}
+  .yk.miss{background:#ff7b9c;opacity:1}
+
+  /* 복습 수행 그래프 */
+  .stlegend{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:10px;font-size:12px;color:var(--tx2)}
+  .stlegend span{display:flex;align-items:center;gap:6px}
+  .stlegend i{width:14px;height:3px;border-radius:9px;display:inline-block}
+  .strow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+  .strow .nm{flex:1;min-width:0;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .strow .bar{width:68px;height:6px;border-radius:9px;background:var(--line);overflow:hidden;flex:none}
+  .strow .bar i{display:block;height:100%;border-radius:9px}
+  .strow .pc{width:104px;white-space:nowrap;text-align:right;font-size:12px;color:var(--tx2);flex:none;font-variant-numeric:tabular-nums}
   .sheet h2{margin:0 0 16px;font-size:18px;font-weight:800;letter-spacing:-.02em}
   label.f{display:block;margin-bottom:14px}
   label.f > span{display:block;font-size:12px;font-weight:700;color:var(--tx2);margin-bottom:6px}
@@ -424,6 +464,8 @@
   <button class="menuitem" id="mNative" style="display:none"><span class="ic">📣</span><span>예약된 알림<span class="sub" id="mNativeSub">확인 중…</span></span></button>
   <button class="menuitem" id="mSound" style="display:none"><span class="ic">🎵</span><span>알림 소리<span class="sub" id="mSoundSub">차임</span></span></button>
   <button class="menuitem" id="mLoud" style="display:none"><span class="ic">📳</span><span>무음 모드일 때<span class="sub" id="mLoudSub">진동만</span></span></button>
+  <button class="menuitem" id="mYear"><span class="ic">🗓️</span><span>1년 한눈에 보기<span class="sub">공부한 날을 달력 열두 장으로</span></span></button>
+  <button class="menuitem" id="mStats"><span class="ic">📈</span><span>복습 수행 그래프<span class="sub">1 · 4 · 7 · 14 회차를 과목별로 얼마나 지켰는지</span></span></button>
   <button class="menuitem" id="mProgress"><span class="ic">📘</span><span>과목별 진도 보기<span class="sub">지금까지 어디까지 나갔는지 한눈에</span></span></button>
   <button class="menuitem" id="mIcsAll"><span class="ic">📅</span><span>전체 일정 캘린더로 내보내기<span class="sub">.ics 파일 — 아이폰/구글 캘린더에서 열면 알림이 확실히 울립니다</span></span></button>
   <button class="menuitem" id="mIcsMonth"><span class="ic">🗓️</span><span>이번 달만 내보내기<span class="sub">현재 보고 있는 달의 남은 일정</span></span></button>
@@ -434,6 +476,38 @@
   <input type="file" id="fileIn" accept=".json,application/json" hidden>
 </div>
 
+<!-- 1년 한눈에 -->
+<div class="sheet wide" id="shYear">
+  <div class="handle"></div>
+  <h2 id="yrTitle">2026년</h2>
+  <div class="yrnav">
+    <button class="btn s" id="yrPrev">‹</button>
+    <div class="hint" id="yrSum"></div>
+    <button class="btn s" id="yrNext">›</button>
+  </div>
+  <div id="yrGrid" class="yrgrid"></div>
+  <div class="yrlegend">
+    <span><i class="yk l0"></i>없음</span><span><i class="yk l1"></i>진도</span>
+    <span><i class="yk l2"></i>복습</span><span><i class="yk l3"></i>둘 다</span>
+    <span><i class="yk miss"></i>놓침</span>
+  </div>
+  <div class="hint" style="margin-top:10px">날짜를 누르면 그 날로 이동합니다.</div>
+</div>
+
+<!-- 복습 수행 그래프 -->
+<div class="sheet wide" id="shStats">
+  <div class="handle"></div>
+  <h2>복습 수행 그래프</h2>
+  <div class="sttabs">
+    <button class="chipbtn on" id="stTabStage">회차별</button>
+    <button class="chipbtn" id="stTabMonth">월별 추이</button>
+  </div>
+  <div id="stChart" style="margin-top:14px"></div>
+  <div id="stLegend" class="stlegend"></div>
+  <div id="stTable" style="margin-top:14px"></div>
+  <div class="hint" id="stHint" style="margin-top:12px"></div>
+</div>
+
 <!-- 알림 소리 고르기 -->
 <div class="sheet" id="shSound">
   <div class="handle"></div>
@@ -441,7 +515,7 @@
   <div class="hint" style="margin-top:-10px">소리를 누르면 미리 들어보고 바로 선택됩니다.</div>
   <div id="sndList" style="margin-top:12px"></div>
   <div class="hint" style="margin-top:14px">💡 바꾸면 예약된 알림이 모두 새 소리로 다시 걸립니다.</div>
-  <div class="row" style="margin-top:14px"><button class="btn primary" id="sndClose" style="flex:1">완료</button></div>
+  <div class="btns" style="margin-top:16px"><button class="btn p" id="sndClose">완료</button></div>
 </div>
 
 <!-- 무음 모드일 때 어떻게 할지 -->
@@ -451,7 +525,7 @@
   <div class="hint" style="margin-top:-10px">아이폰 무음 스위치를 내려 둔 상태에서 복습 알림이 올 때 어떻게 할지 고릅니다.</div>
   <div id="slList" style="margin-top:12px"></div>
   <div class="hint" style="margin-top:14px">💡 무음이 아닐 때는 어느 쪽을 고르든 평소대로 소리가 납니다.</div>
-  <div class="row" style="margin-top:14px"><button class="btn primary" id="slClose" style="flex:1">완료</button></div>
+  <div class="btns" style="margin-top:16px"><button class="btn p" id="slClose">완료</button></div>
 </div>
 
 <!-- 항목 액션 -->
@@ -859,6 +933,41 @@ function openSheet(el){ openedSheet=el; scrim.classList.add('on'); el.classList.
 function closeSheet(){ scrim.classList.remove('on'); document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on')); openedSheet=null; }
 scrim.onclick = closeSheet;
 
+/* 시트를 아래로 밀어서 닫기. 손잡이만 잡아도, 맨 위에서 당겨도 닫힌다. */
+document.querySelectorAll('.sheet').forEach(el=>{
+  let y0=0, dy=0, armed=false, dragging=false;
+  const THRESH = 80;
+  el.addEventListener('touchstart', e=>{
+    if(e.touches.length!==1){ armed=false; return; }
+    y0 = e.touches[0].clientY; dy = 0; dragging = false;
+    // 내용을 맨 위까지 올려 둔 상태이거나 손잡이를 잡았을 때만 끌어내리기로 친다
+    armed = el.scrollTop <= 0 || e.target.classList.contains('handle');
+  }, {passive:true});
+  el.addEventListener('touchmove', e=>{
+    if(!armed) return;
+    dy = e.touches[0].clientY - y0;
+    if(dy <= 0){                                   // 위로 올리면 평소 스크롤로 돌려준다
+      if(dragging){ el.style.transition=''; el.style.transform=''; dragging=false; }
+      return;
+    }
+    if(!dragging){
+      if(dy < 6) return;                           // 손떨림 무시
+      dragging = true; el.style.transition = 'none';
+    }
+    el.style.transform = `translateY(${dy}px)`;
+    e.preventDefault();                            // 시트 안쪽 스크롤을 막는다
+  }, {passive:false});
+  const end = ()=>{
+    if(!armed) return;
+    const go = dragging && dy > THRESH;
+    el.style.transition=''; el.style.transform='';
+    armed=false; dragging=false;
+    if(go) closeSheet();
+  };
+  el.addEventListener('touchend', end);
+  el.addEventListener('touchcancel', end);
+});
+
 /* ---------- edit sheet ---------- */
 let editing = null;       // plan id or null
 let pickedSubject = null; // subject id or '__new'
@@ -1146,6 +1255,219 @@ function renderProgress(){
 }
 mProgress.onclick = ()=>{ closeSheet(); setTimeout(()=>{ renderProgress(); openSheet(shProgress); },260); };
 
+/* ============================================================
+   1년 한눈에 보기
+   하루를 네 가지로 칠한다: 진도만 / 복습만 / 둘 다 / 놓친 복습.
+   ============================================================ */
+let yrYear = new Date().getFullYear();
+
+/** 날짜별 상태를 한 번에 만든다. {진도 여부, 복습 완료 수, 놓친 수} */
+function yearIndex(year){
+  const m = new Map();
+  const touch = k => { if(!m.has(k)) m.set(k,{log:false,done:0,miss:0}); return m.get(k); };
+  const today = todayISO();
+  for(const l of S.logs){
+    if(!l.date.startsWith(year+'-')) continue;
+    touch(l.date).log = true;
+  }
+  for(const p of S.plans){
+    for(const st of STAGES){
+      const e = p.stages[st.n];
+      if(!e || e.skip || !e.date || !e.date.startsWith(year+'-')) continue;
+      const c = touch(e.date);
+      if(e.done) c.done++;
+      else if(e.date < today) c.miss++;      // 지난 날인데 아직 안 한 것만 '놓침'
+    }
+  }
+  return m;
+}
+
+function renderYear(){
+  yrTitle.textContent = `${yrYear}년`;
+  const idx = yearIndex(yrYear), today = todayISO();
+  let dLog=0, dRev=0, dMiss=0;
+  for(const [,c] of idx){
+    if(c.log) dLog++;
+    if(c.done) dRev++;
+    if(c.miss) dMiss++;
+  }
+  yrSum.innerHTML = `진도 <b>${dLog}</b>일 · 복습 <b>${dRev}</b>일`
+                  + (dMiss ? ` · <span style="color:#ff7b9c">놓침 ${dMiss}일</span>` : '');
+
+  const frag = document.createDocumentFragment();
+  for(let mth=0; mth<12; mth++){
+    const first = new Date(yrYear, mth, 1);
+    const days  = new Date(yrYear, mth+1, 0).getDate();
+    const lead  = first.getDay();
+    let cnt = 0;
+
+    const box = document.createElement('div'); box.className='yrm';
+    const grid = document.createElement('div'); grid.className='yrd';
+    for(let i=0;i<lead;i++){
+      const pad=document.createElement('div'); pad.className='yc pad'; grid.appendChild(pad);
+    }
+    for(let d=1; d<=days; d++){
+      const key = `${yrYear}-${String(mth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const c = idx.get(key);
+      const b = document.createElement('button');
+      let cls = 'yc';
+      if(c){
+        if(c.miss && !c.done && !c.log) cls += ' miss';
+        else if(c.log && c.done)        cls += ' l3';
+        else if(c.done)                 cls += ' l2';
+        else if(c.log)                  cls += ' l1';
+        if(c.log || c.done) cnt++;
+      }
+      if(key === today) cls += ' today';
+      b.className = cls;
+      b.title = key;
+      b.onclick = ()=>{
+        closeSheet();
+        view = new Date(yrYear, mth, 1); selected = key;
+        setTimeout(()=>{ renderAll();
+          document.getElementById('dayList')?.scrollIntoView({behavior:'smooth',block:'center'}); }, 240);
+      };
+      grid.appendChild(b);
+    }
+    const h = document.createElement('div'); h.className='yrmh';
+    h.innerHTML = `<b>${mth+1}월</b><span>${cnt||''}</span>`;
+    box.appendChild(h); box.appendChild(grid); frag.appendChild(box);
+  }
+  yrGrid.innerHTML=''; yrGrid.appendChild(frag);
+}
+mYear.onclick = ()=>{ closeSheet(); setTimeout(()=>{ yrYear = view.getFullYear(); renderYear(); openSheet(shYear); },260); };
+yrPrev.onclick = ()=>{ yrYear--; renderYear(); };
+yrNext.onclick = ()=>{ yrYear++; renderYear(); };
+
+/* ============================================================
+   복습 수행 그래프
+   '예정(due)' = 날짜가 지났고 건너뛰지 않은 회차. 그 중 완료한 비율을 본다.
+   아직 오지 않은 회차는 성적에 넣지 않는다.
+   ============================================================ */
+let stTab = 'stage';
+
+function dueStages(){
+  const today = todayISO(), out = [];
+  for(const p of S.plans){
+    for(const st of STAGES){
+      const e = p.stages[st.n];
+      if(!e || e.skip || !e.date) continue;
+      if(e.date > today) continue;                 // 아직 안 온 회차는 제외
+      out.push({sid:p.subjectId, n:st.n, date:e.date, done:!!e.done});
+    }
+  }
+  return out;
+}
+
+/** 선 그래프 하나를 SVG 로 그린다. series = [{name,color,pts:[{x,y}|null]}] */
+function lineChart(labels, series, note){
+  const W=520, H=240, L=42, R=14, T=16, B=34;
+  const iw = W-L-R, ih = H-T-B;
+  const px = i => labels.length<2 ? L+iw/2 : L + iw*i/(labels.length-1);
+  const py = v => T + ih*(1 - v/100);
+  let g = '';
+  for(let v=0; v<=100; v+=25){
+    g += `<line x1="${L}" y1="${py(v)}" x2="${W-R}" y2="${py(v)}" stroke="var(--line)" stroke-width="1"/>`
+       + `<text x="${L-8}" y="${py(v)+4}" text-anchor="end" font-size="11" fill="var(--tx2)">${v}</text>`;
+  }
+  labels.forEach((t,i)=>{
+    g += `<text x="${px(i)}" y="${H-12}" text-anchor="middle" font-size="11" fill="var(--tx2)">${t}</text>`;
+  });
+  for(const se of series){
+    const seg = [];
+    let run = [];
+    se.pts.forEach((v,i)=>{
+      if(v==null){ if(run.length) seg.push(run); run=[]; return; }
+      run.push(`${px(i)},${py(v)}`);
+    });
+    if(run.length) seg.push(run);
+    for(const r of seg){
+      if(r.length>1) g += `<polyline points="${r.join(' ')}" fill="none" stroke="${se.color}" stroke-width="${se.w||2.5}" stroke-linejoin="round" stroke-linecap="round"${se.dash?` stroke-dasharray="${se.dash}"`:''}/>`;
+    }
+    se.pts.forEach((v,i)=>{ if(v!=null) g += `<circle cx="${px(i)}" cy="${py(v)}" r="${se.w?4:3.5}" fill="${se.color}"/>`; });
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="${note||'복습 수행 그래프'}">${g}</svg>`;
+}
+
+function renderStats(){
+  stTabStage.classList.toggle('on', stTab==='stage');
+  stTabMonth.classList.toggle('on', stTab==='month');
+  const rows = dueStages();
+
+  if(!rows.length){
+    stChart.innerHTML = '';
+    stLegend.innerHTML = '';
+    stTable.innerHTML = '<div class="hint">아직 지난 복습 일정이 없습니다. 며칠 지나면 여기에 그래프가 그려집니다.</div>';
+    stHint.textContent = '';
+    return;
+  }
+
+  // 그래프에 올릴 과목: 예정 건수가 많은 순으로 최대 6개
+  const bySub = new Map();
+  for(const r of rows){
+    if(!bySub.has(r.sid)) bySub.set(r.sid, []);
+    bySub.get(r.sid).push(r);
+  }
+  const subs = [...bySub.entries()]
+    .map(([sid,rs])=>({ sid, rs, s:S.subjects.find(x=>x.id===sid)||{name:'기타',color:'#7d879c'} }))
+    .sort((a,b)=>b.rs.length-a.rs.length);
+  const shown = subs.slice(0,6);
+
+  const pct = rs => rs.length ? Math.round(100*rs.filter(r=>r.done).length/rs.length) : null;
+  let labels, series, hint;
+
+  if(stTab === 'stage'){
+    labels = STAGES.map(st=>st.label);
+    series = shown.map(({s,rs})=>({
+      name:s.name, color:s.color,
+      pts: STAGES.map(st=>pct(rs.filter(r=>r.n===st.n))),
+    }));
+    series.push({ name:'전체', color:'var(--tx)', w:3.5, dash:'5 4',
+                  pts: STAGES.map(st=>pct(rows.filter(r=>r.n===st.n))) });
+    hint = '오른쪽으로 갈수록 선이 내려가면 뒤쪽 회차를 놓치고 있다는 뜻입니다. 14일차가 가장 자주 무너집니다.';
+  }else{
+    const keys = [];
+    const base = new Date(); base.setDate(1);
+    for(let i=11;i>=0;i--){
+      const d = new Date(base.getFullYear(), base.getMonth()-i, 1);
+      keys.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`);
+    }
+    labels = keys.map(k=> (+k.slice(5))===1 ? `${k.slice(0,4).slice(2)}'${1}` : `${+k.slice(5)}`);
+    series = shown.map(({s,rs})=>({
+      name:s.name, color:s.color,
+      pts: keys.map(k=>pct(rs.filter(r=>r.date.startsWith(k)))),
+    }));
+    series.push({ name:'전체', color:'var(--tx)', w:3.5, dash:'5 4',
+                  pts: keys.map(k=>pct(rows.filter(r=>r.date.startsWith(k)))) });
+    hint = '최근 12개월입니다. 점이 없는 달은 그 달에 예정된 복습이 없었다는 뜻입니다.';
+  }
+
+  stChart.innerHTML = lineChart(labels, series);
+  stLegend.innerHTML = series.map(se=>
+    `<span><i style="background:${se.color}"></i>${se.name}</span>`).join('');
+
+  // 과목별 수치
+  const done = rows.filter(r=>r.done).length;
+  let html = `<div class="strow" style="border-top:0">
+      <div class="nm">전체</div>
+      <div class="bar"><i style="width:${Math.round(100*done/rows.length)}%;background:var(--acc)"></i></div>
+      <div class="pc">${done}/${rows.length} · ${Math.round(100*done/rows.length)}%</div>
+    </div>`;
+  for(const {s,rs} of subs){
+    const d = rs.filter(r=>r.done).length, v = Math.round(100*d/rs.length);
+    html += `<div class="strow">
+        <div class="nm">${s.name}</div>
+        <div class="bar"><i style="width:${v}%;background:${s.color}"></i></div>
+        <div class="pc">${d}/${rs.length} · ${v}%</div>
+      </div>`;
+  }
+  stTable.innerHTML = html;
+  stHint.textContent = hint + (subs.length>6 ? ' 그래프에는 일정이 많은 6과목만 그립니다.' : '');
+}
+mStats.onclick   = ()=>{ closeSheet(); setTimeout(()=>{ renderStats(); openSheet(shStats); },260); };
+stTabStage.onclick = ()=>{ stTab='stage'; renderStats(); };
+stTabMonth.onclick = ()=>{ stTab='month'; renderStats(); };
+
 /* ---------- 알림 소리 ---------- */
 function soundName(v){ const s = SOUNDS.find(x=>x.v===(v||'chime')); return s ? s.name : '차임'; }
 function previewSound(v){
@@ -1415,7 +1737,14 @@ mReset.onclick = ()=>{
   save(); closeSheet(); renderAll(); toast('초기화했습니다');
 };
 mNotif.onclick = ()=>{ closeSheet(); askNotif(); };
-mTest.onclick = ()=>{ playChime(); toast('소리가 들리면 정상입니다 🔊'); };
+mTest.onclick = ()=>{
+  if(NATIVE){
+    previewSound(S.sound||'chime');
+    toast(`"${soundName(S.sound)}" 재생 중 🔊`);
+    return;
+  }
+  playChime(); toast('소리가 들리면 정상입니다 🔊');
+};
 
 /* ---------- toast ---------- */
 let tTimer=null;
