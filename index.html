@@ -420,6 +420,7 @@
   <div class="handle"></div>
   <h2>메뉴</h2>
   <button class="menuitem" id="mNotif"><span class="ic">🔔</span><span>알림 권한 요청<span class="sub" id="mNotifSub">브라우저 알림을 허용합니다</span></span></button>
+  <button class="menuitem" id="mNative" style="display:none"><span class="ic">📣</span><span>예약된 알림<span class="sub" id="mNativeSub">확인 중…</span></span></button>
   <button class="menuitem" id="mProgress"><span class="ic">📘</span><span>과목별 진도 보기<span class="sub">지금까지 어디까지 나갔는지 한눈에</span></span></button>
   <button class="menuitem" id="mIcsAll"><span class="ic">📅</span><span>전체 일정 캘린더로 내보내기<span class="sub">.ics 파일 — 아이폰/구글 캘린더에서 열면 알림이 확실히 울립니다</span></span></button>
   <button class="menuitem" id="mIcsMonth"><span class="ic">🗓️</span><span>이번 달만 내보내기<span class="sub">현재 보고 있는 달의 남은 일정</span></span></button>
@@ -513,7 +514,57 @@ function migrateV2(o){
   o.ver = 2;
   try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){}
 }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('저장 공간이 부족합니다'); } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('저장 공간이 부족합니다'); } syncNative(); }
+
+/* ============================================================
+   네이티브(iOS 앱) 연동
+   웹에서만 열면 아무 일도 하지 않고, iOS 앱 안에서 열렸을 때만 동작한다.
+   앱을 완전히 꺼도 OS가 알림을 울려준다.
+   ============================================================ */
+const NATIVE = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.n1471);
+function nativeSend(msg){ if(NATIVE){ try{ window.webkit.messageHandlers.n1471.postMessage(msg); }catch(e){} } }
+
+/** 아직 안 끝난 복습 회차를 통째로 네이티브에 넘겨 예약 알림을 다시 깐다. */
+function syncNative(){
+  if(!NATIVE) return;
+  const now = Date.now(), items = [];
+  for(const p of S.plans){
+    for(const st of STAGES){
+      const e = p.stages[st.n];
+      if(!e || e.skip || e.done || !e.time) continue;
+      const t = new Date(`${e.date}T${e.time}:00`).getTime();
+      if(!(t > now)) continue;
+      items.push({
+        id: `${p.id}#${st.n}`,
+        at: Math.round(t/1000),
+        title: `⏰ ${st.label} 복습 — ${subjectOf(p).name}`,
+        body: p.title,
+      });
+    }
+  }
+  items.sort((a,b)=>a.at-b.at);
+  nativeSend({type:'schedule', items: items.slice(0,60)});
+}
+
+/** 앱이 실제로 예약한 알림 건수를 알려준다. */
+window.__nativePending = function(n){
+  const el = document.getElementById('mNativeSub');
+  if(el) el.textContent = n
+    ? `${n}건 예약됨 · 앱을 꺼도 이 시각에 울립니다`
+    : '예약된 알림이 없습니다 · 복습에 시간을 정해 주세요';
+};
+
+/** 알림 배너에서 "복습 완료"를 누른 항목을 앱이 넘겨준다. */
+window.__nativeDone = function(keys){
+  let n = 0;
+  for(const k of keys||[]){
+    const [pid, sn] = String(k).split('#');
+    const p = S.plans.find(x=>x.id===pid);
+    const e = p && p.stages[sn];
+    if(e && !e.done){ e.done = true; e.fired = true; n++; }
+  }
+  if(n){ save(); renderAll(); toast(`알림에서 ${n}건 완료 처리했어요 👏`); }
+};
 const uid = () => 'p'+(S.seq++)+Math.random().toString(36).slice(2,6);
 
 /* plan = {id, subjectId, title, start, stages:{ "1":{date,time,done,fired,skip}, ... }}
@@ -1089,6 +1140,7 @@ itDel.onclick = ()=>{
 
 /* ---------- notifications & alarm ---------- */
 function askNotif(){
+  if(NATIVE){ nativeSend({type:'auth'}); unlockAudio(); toast('알림 권한을 확인했습니다 🔔'); return; }
   if(!('Notification' in window)){ toast('이 브라우저는 알림을 지원하지 않아요'); return; }
   unlockAudio();
   Notification.requestPermission().then(p=>{
@@ -1097,6 +1149,7 @@ function askNotif(){
   });
 }
 function syncBell(){
+  if(NATIVE){ btnBell.classList.add('on'); return; }   // 앱에서는 iOS가 직접 관리
   const ok = ('Notification' in window) && Notification.permission==='granted';
   btnBell.classList.toggle('on', ok);
   mNotifSub.textContent = ok? '현재: 허용됨 ✓' : ('Notification' in window ? '현재: ' + (Notification.permission==='denied'?'차단됨':'미설정') : '지원하지 않는 브라우저');
@@ -1179,7 +1232,7 @@ alDone.onclick = ()=>{ const {plan,n}=ringing; plan.stages[n].done=true; save();
 alSnooze.onclick = ()=>{ const {plan,n}=ringing; snoozeUntil[keyOf(plan,n)] = Date.now()+10*60*1000; plan.stages[n].fired=false; save(); endAlarm(); toast('10분 뒤에 다시 알려드릴게요'); };
 alClose.onclick = endAlarm;
 setInterval(tick, 1000);
-document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ renderAll(); tick(); } });
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ renderAll(); tick(); syncNative(); } });
 
 /* ---------- .ics export ---------- */
 function icsEscape(s){ return String(s).replace(/([,;\\])/g,'\\$1').replace(/\n/g,'\\n'); }
@@ -1282,7 +1335,13 @@ function toast(msg){
 (function boot(){
   const t=new Date(); view=new Date(t.getFullYear(),t.getMonth(),1); selected=todayISO();
   // 첫 실행 안내용 예시는 만들지 않고, 빈 상태 UI로 안내
-  syncBell(); renderAll(); tick();
+  if(NATIVE){
+    mNative.style.display = 'flex';
+    mNotif.querySelector('.sub').textContent = 'iOS 알림 권한을 다시 묻습니다';
+    document.getElementById('mIcsAll').querySelector('.sub').textContent =
+      '앱 알림만으로 충분하지만, 캘린더에도 넣고 싶다면';
+  }
+  syncBell(); renderAll(); tick(); syncNative();
   if('serviceWorker' in navigator && location.protocol.startsWith('http')){
     navigator.serviceWorker.register('./sw.js').catch(()=>{});
   }
