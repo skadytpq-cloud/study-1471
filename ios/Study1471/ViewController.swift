@@ -87,7 +87,10 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
             name: UIApplication.didBecomeActiveNotification, object: nil)
     }
 
-    @objc private func didBecomeActive() { flushPendingDone() }
+    @objc private func didBecomeActive() {
+        AlarmEngine.shared.stopRinging()
+        flushPendingDone()
+    }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         flushPendingDone()
@@ -120,7 +123,19 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
                 .requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
 
         case "schedule":
-            schedule(body["items"] as? [[String: Any]] ?? [])
+            let items = body["items"] as? [[String: Any]] ?? []
+            AlarmEngine.shared.setLoud(body["loud"] as? Bool ?? false)
+            AlarmEngine.shared.update(items.compactMap {
+                guard let at = $0["at"] as? Double else { return nil }
+                return AlarmEngine.Item(at: Date(timeIntervalSince1970: at),
+                                        sound: $0["sound"] as? String,
+                                        speak: $0["speak"] as? String)
+            })
+            schedule(items)
+
+        case "preview":
+            AlarmEngine.shared.playPreview(body["sound"] as? String,
+                                           speak: body["speak"] as? String)
 
         default:
             break
@@ -134,20 +149,24 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
         center.removeAllPendingNotificationRequests()
 
         let now = Date().timeIntervalSince1970
-        let planned = items.compactMap { it -> (String, String, String, TimeInterval)? in
+        let planned = items.compactMap { it -> (String, String, String, TimeInterval, String?)? in
             guard let id = it["id"] as? String,
                   let at = it["at"] as? Double, at > now + 1 else { return nil }
             return (id, it["title"] as? String ?? "복습 시간",
-                        it["body"]  as? String ?? "", at)
+                        it["body"]  as? String ?? "", at, it["sound"] as? String)
         }
         .sorted { $0.3 < $1.3 }
         .prefix(60)
 
-        for (id, title, body, at) in planned {
+        for (id, title, body, at, sound) in planned {
             let c = UNMutableNotificationContent()
             c.title = title
             c.body  = body
-            c.sound = .default
+            if let n = sound, AlarmEngine.sounds.contains(n) {
+                c.sound = UNNotificationSound(named: UNNotificationSoundName("\(n).caf"))
+            } else {
+                c.sound = .default
+            }
             c.categoryIdentifier = "REVIEW"
             c.interruptionLevel = .timeSensitive   // 집중 모드를 뚫는다
 

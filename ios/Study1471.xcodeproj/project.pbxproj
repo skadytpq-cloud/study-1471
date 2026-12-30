@@ -12,6 +12,14 @@
 		AB12CD34EF56789000001006 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AB12CD34EF56789000001011 /* Assets.xcassets */; };
 		AB12CD34EF56789000001007 /* web in Resources */ = {isa = PBXBuildFile; fileRef = AB12CD34EF56789000001012 /* web */; };
 		AB12CD34EF56789000001FFF /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB12CD34EF56789000002FFF /* SceneDelegate.swift */; };
+		AB12CD34EF56789000A00001 /* AlarmEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB12CD34EF56789000A00000 /* AlarmEngine.swift */; };
+		AB12CD34EF56789000A00003 /* chime.caf in Resources */ = {isa = PBXBuildFile; fileRef = AB12CD34EF56789000A00002 /* chime.caf */; };
+		AB12CD34EF56789000A00005 /* marimba.caf in Resources */ = {isa = PBXBuildFile; fileRef = AB12CD34EF56789000A00004 /* marimba.caf */; };
+		AB12CD34EF56789000A00007 /* bell.caf in Resources */ = {isa = PBXBuildFile; fileRef = AB12CD34EF56789000A00006 /* bell.caf */; };
+		AB12CD34EF56789000A00009 /* drop.caf in Resources */ = {isa = PBXBuildFile; fileRef = AB12CD34EF56789000A00008 /* drop.caf */; };
+		AB12CD34EF56789000A0000B /* alarm.caf in Resources */ = {isa = PBXBuildFile; fileRef = AB12CD34EF56789000A0000A /* alarm.caf */; };
+		AB12CD34EF56789000A0000D /* voice.caf in Resources */ = {isa = PBXBuildFile; fileRef = AB12CD34EF56789000A0000C /* voice.caf */; };
+		AB12CD34EF56789000A0000F /* silence.caf in Resources */ = {isa = PBXBuildFile; fileRef = AB12CD34EF56789000A0000E /* silence.caf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -22,6 +30,14 @@
 		AB12CD34EF56789000001012 /* web */ = {isa = PBXFileReference; lastKnownFileType = folder; path = web; sourceTree = "<group>"; };
 		AB12CD34EF56789000001013 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AB12CD34EF56789000002FFF /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		AB12CD34EF56789000A00000 /* AlarmEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmEngine.swift; sourceTree = "<group>"; };
+		AB12CD34EF56789000A00002 /* chime.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = chime.caf; sourceTree = "<group>"; };
+		AB12CD34EF56789000A00004 /* marimba.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = marimba.caf; sourceTree = "<group>"; };
+		AB12CD34EF56789000A00006 /* bell.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = bell.caf; sourceTree = "<group>"; };
+		AB12CD34EF56789000A00008 /* drop.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = drop.caf; sourceTree = "<group>"; };
+		AB12CD34EF56789000A0000A /* alarm.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = alarm.caf; sourceTree = "<group>"; };
+		AB12CD34EF56789000A0000C /* voice.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = voice.caf; sourceTree = "<group>"; };
+		AB12CD34EF56789000A0000E /* silence.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = silence.caf; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -48,6 +64,14 @@
 			children = (
 				AB12CD34EF5678900000100F /* AppDelegate.swift */,
 				AB12CD34EF56789000001010 /* ViewController.swift */,
+				AB12CD34EF56789000A00000 /* AlarmEngine.swift */,
+				AB12CD34EF56789000A00002 /* chime.caf */,
+				AB12CD34EF56789000A00004 /* marimba.caf */,
+				AB12CD34EF56789000A00006 /* bell.caf */,
+				AB12CD34EF56789000A00008 /* drop.caf */,
+				AB12CD34EF56789000A0000A /* alarm.caf */,
+				AB12CD34EF56789000A0000C /* voice.caf */,
+				AB12CD34EF56789000A0000E /* silence.caf */,
 				AB12CD34EF56789000002FFF /* SceneDelegate.swift */,
 				AB12CD34EF56789000001011 /* Assets.xcassets */,
 				AB12CD34EF56789000001012 /* web */,
@@ -123,6 +147,13 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AB12CD34EF56789000A00003 /* chime.caf in Resources */,
+				AB12CD34EF56789000A00005 /* marimba.caf in Resources */,
+				AB12CD34EF56789000A00007 /* bell.caf in Resources */,
+				AB12CD34EF56789000A00009 /* drop.caf in Resources */,
+				AB12CD34EF56789000A0000B /* alarm.caf in Resources */,
+				AB12CD34EF56789000A0000D /* voice.caf in Resources */,
+				AB12CD34EF56789000A0000F /* silence.caf in Resources */,
 				AB12CD34EF56789000001006 /* Assets.xcassets in Resources */,
 				AB12CD34EF56789000001007 /* web in Resources */,
 			);
@@ -135,6 +166,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AB12CD34EF56789000A00001 /* AlarmEngine.swift in Sources */,
 				AB12CD34EF56789000001004 /* AppDelegate.swift in Sources */,
 				AB12CD34EF56789000001005 /* ViewController.swift in Sources */,
 			AB12CD34EF56789000001FFF /* SceneDelegate.swift in Sources */,

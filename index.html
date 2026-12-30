@@ -254,7 +254,8 @@
   }
   .menuitem:last-child{border-bottom:0}
   .menuitem .ic{width:24px;text-align:center;font-size:16px}
-  .menuitem .sub{display:block;font-size:11.5px;color:var(--tx3);font-weight:500;margin-top:1px}
+  .menuitem.on{background:rgba(91,140,255,.12);border-color:rgba(91,140,255,.45)}
+.menuitem .sub{display:block;font-size:11.5px;color:var(--tx3);font-weight:500;margin-top:1px}
   .menuitem.dang{color:var(--dan)}
 
   /* ---------- alarm overlay ---------- */
@@ -421,6 +422,8 @@
   <h2>메뉴</h2>
   <button class="menuitem" id="mNotif"><span class="ic">🔔</span><span>알림 권한 요청<span class="sub" id="mNotifSub">브라우저 알림을 허용합니다</span></span></button>
   <button class="menuitem" id="mNative" style="display:none"><span class="ic">📣</span><span>예약된 알림<span class="sub" id="mNativeSub">확인 중…</span></span></button>
+  <button class="menuitem" id="mSound" style="display:none"><span class="ic">🎵</span><span>알림 소리<span class="sub" id="mSoundSub">차임</span></span></button>
+  <button class="menuitem" id="mLoud" style="display:none"><span class="ic">🔕</span><span>무음 모드에서도 울리기<span class="sub" id="mLoudSub">꺼짐</span></span></button>
   <button class="menuitem" id="mProgress"><span class="ic">📘</span><span>과목별 진도 보기<span class="sub">지금까지 어디까지 나갔는지 한눈에</span></span></button>
   <button class="menuitem" id="mIcsAll"><span class="ic">📅</span><span>전체 일정 캘린더로 내보내기<span class="sub">.ics 파일 — 아이폰/구글 캘린더에서 열면 알림이 확실히 울립니다</span></span></button>
   <button class="menuitem" id="mIcsMonth"><span class="ic">🗓️</span><span>이번 달만 내보내기<span class="sub">현재 보고 있는 달의 남은 일정</span></span></button>
@@ -429,6 +432,16 @@
   <button class="menuitem" id="mRestore"><span class="ic">📥</span><span>백업 불러오기<span class="sub">JSON 파일에서 복원</span></span></button>
   <button class="menuitem dang" id="mReset"><span class="ic">🗑️</span><span>전체 초기화</span></button>
   <input type="file" id="fileIn" accept=".json,application/json" hidden>
+</div>
+
+<!-- 알림 소리 고르기 -->
+<div class="sheet" id="shSound">
+  <div class="handle"></div>
+  <h2>알림 소리</h2>
+  <div class="hint" style="margin-top:-10px">소리를 누르면 미리 들어보고 바로 선택됩니다.</div>
+  <div id="sndList" style="margin-top:12px"></div>
+  <div class="hint" style="margin-top:14px">💡 바꾸면 예약된 알림이 모두 새 소리로 다시 걸립니다.</div>
+  <div class="row" style="margin-top:14px"><button class="btn primary" id="sndClose" style="flex:1">완료</button></div>
 </div>
 
 <!-- 항목 액션 -->
@@ -495,11 +508,14 @@ function load(){
         o.defaultTime = o.defaultTime||'21:00';
         if(!(o.ver>=2)) migrateV2(o);   // 1일차 = 공부한 다음 날 로 기준 변경
         if(!Array.isArray(o.logs)) o.logs = [];   // v3: 진도 기록
+        if(typeof o.sound !== 'string') o.sound = 'chime';   // v4: 알림 소리
+        if(typeof o.loud  !== 'boolean') o.loud = false;     // v4: 무음 모드 관통
+        if(typeof o.callName !== 'string') o.callName = '요셉';
         return o;
       }
     }
   }catch(e){}
-  return { subjects:[], plans:[], logs:[], seq:1, dismissedBanner:false, defaultTime:'21:00', ver:2 };
+  return { subjects:[], plans:[], logs:[], seq:1, dismissedBanner:false, defaultTime:'21:00', sound:'chime', loud:false, callName:'요셉', ver:2 };
 }
 
 /* v1(1일차=공부한 당일) → v2(1일차=공부한 다음 날): 회차 날짜만 다시 계산 */
@@ -534,17 +550,30 @@ function syncNative(){
       if(!e || e.skip || e.done || !e.time) continue;
       const t = new Date(`${e.date}T${e.time}:00`).getTime();
       if(!(t > now)) continue;
+      const sj = subjectOf(p).name;
       items.push({
         id: `${p.id}#${st.n}`,
         at: Math.round(t/1000),
-        title: `⏰ ${st.label} 복습 — ${subjectOf(p).name}`,
+        title: `⏰ ${st.label} 복습 — ${sj}`,
         body: p.title,
+        sound: S.sound || 'chime',
+        speak: `${S.callName||'요셉'}님, ${sj} ${st.label} 복습 시간이에요.`,
       });
     }
   }
   items.sort((a,b)=>a.at-b.at);
-  nativeSend({type:'schedule', items: items.slice(0,60)});
+  nativeSend({type:'schedule', items: items.slice(0,60), loud: !!S.loud});
 }
+
+/* 알림 소리 목록. value 는 앱 번들의 .caf 파일명과 같다. */
+const SOUNDS = [
+  {v:'chime',   name:'차임',     desc:'맑게 올라가는 3음'},
+  {v:'marimba', name:'마림바',   desc:'나무 느낌의 포근한 3음'},
+  {v:'bell',    name:'종',       desc:'여운이 긴 종소리'},
+  {v:'drop',    name:'물방울',   desc:'짧고 가벼운 두 방울'},
+  {v:'voice',   name:'목소리',   desc:'"요셉님, 공부할 시간이에요"'},
+  {v:'alarm',   name:'알람',     desc:'놓치기 어려운 반복 비프 (20초)'},
+];
 
 /** 앱이 실제로 예약한 알림 건수를 알려준다. */
 window.__nativePending = function(n){
@@ -1107,6 +1136,43 @@ function renderProgress(){
 }
 mProgress.onclick = ()=>{ closeSheet(); setTimeout(()=>{ renderProgress(); openSheet(shProgress); },260); };
 
+/* ---------- 알림 소리 ---------- */
+function soundName(v){ const s = SOUNDS.find(x=>x.v===(v||'chime')); return s ? s.name : '차임'; }
+function previewSound(v){
+  nativeSend({type:'preview', sound:v, speak:`${S.callName||'요셉'}님, 공부할 시간이에요.`});
+}
+function drawSounds(){
+  const cur = S.sound || 'chime';
+  sndList.innerHTML = '';
+  for(const s of SOUNDS){
+    const b = document.createElement('button');
+    b.className = 'menuitem' + (s.v===cur ? ' on' : '');
+    b.innerHTML = `<span class="ic">${s.v===cur?'✅':'🔈'}</span>`
+                + `<span>${s.name}<span class="sub">${s.desc}</span></span>`;
+    b.onclick = ()=>{
+      S.sound = s.v; save(); drawSounds();
+      document.getElementById('mSoundSub').textContent = s.name;
+      previewSound(s.v);
+    };
+    sndList.appendChild(b);
+  }
+}
+mSound.onclick = ()=>{ closeSheet(); setTimeout(()=>{ drawSounds(); openSheet(shSound); },260); };
+sndClose.onclick = closeSheet;
+
+/* ---------- 무음 모드에서도 울리기 ---------- */
+function syncLoudRow(){
+  const on = !!S.loud;
+  mLoud.querySelector('.ic').textContent = on ? '🔔' : '🔕';
+  document.getElementById('mLoudSub').textContent = on
+    ? '켜짐 · 무음 스위치를 내려도 소리가 납니다 (앱을 종료하지 마세요)'
+    : '꺼짐 · 무음 모드에서는 진동만 옵니다';
+}
+mLoud.onclick = ()=>{
+  S.loud = !S.loud; save(); syncLoudRow();
+  toast(S.loud ? '무음 모드에서도 울립니다 🔔' : '무음 모드 관통을 껐습니다');
+};
+
 /* ---------- item sheet ---------- */
 let itemRef = null;
 function openItemSheet(plan, n){
@@ -1317,7 +1383,7 @@ fileIn.onchange = ()=>{
 };
 mReset.onclick = ()=>{
   if(!confirm('모든 과목과 복습 일정이 삭제됩니다. 정말 초기화할까요?')) return;
-  S = {subjects:[],plans:[],logs:[],seq:1,dismissedBanner:false,defaultTime:S.defaultTime||'21:00',ver:2};
+  S = {subjects:[],plans:[],logs:[],seq:1,dismissedBanner:false,defaultTime:S.defaultTime||'21:00',sound:S.sound||'chime',loud:!!S.loud,callName:S.callName||'요셉',ver:2};
   save(); closeSheet(); renderAll(); toast('초기화했습니다');
 };
 mNotif.onclick = ()=>{ closeSheet(); askNotif(); };
@@ -1337,6 +1403,10 @@ function toast(msg){
   // 첫 실행 안내용 예시는 만들지 않고, 빈 상태 UI로 안내
   if(NATIVE){
     mNative.style.display = 'flex';
+    mSound.style.display  = 'flex';
+    mLoud.style.display   = 'flex';
+    document.getElementById('mSoundSub').textContent = soundName(S.sound);
+    syncLoudRow();
     mNotif.querySelector('.sub').textContent = 'iOS 알림 권한을 다시 묻습니다';
     document.getElementById('mIcsAll').querySelector('.sub').textContent =
       '앱 알림만으로 충분하지만, 캘린더에도 넣고 싶다면';
